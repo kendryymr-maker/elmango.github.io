@@ -1,289 +1,396 @@
-// Data Management
-let menuData = JSON.parse(localStorage.getItem("menu")) || [
-    {nombre: "Pollo Tropical", desc: "Con salsa de mango y verduras frescas", precio: "$12", categoria: "Principal"},
-    {nombre: "Ensalada Tropical", desc: "Mango, piña y aguacate", precio: "$8", categoria: "Entrada"}
-];
-
-let filteredData = [...menuData];
-let backups = JSON.parse(localStorage.getItem("backups")) || [];
-
-// Save to localStorage
-function guardar() {
-    localStorage.setItem("menu", JSON.stringify(menuData));
-    actualizarContador();
-}
-
-// Render Menu
-function renderMenu(data = menuData) {
-    let cont = document.getElementById("menu");
-    cont.innerHTML = "";
-
-    if (data.length === 0) {
-        cont.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 40px; color: #999;"><h3>🍽️ No hay platos</h3></div>';
-        return;
-    }
-
-    data.forEach((item, i) => {
-        const originalIndex = menuData.indexOf(item);
-        cont.innerHTML += `
-        <div class="item">
-            <div class="item-header">
-                <span class="item-category">${item.categoria || 'General'}</span>
-            </div>
-            <input type="text" value="${item.nombre}" placeholder="Nombre del plato" onchange="editar(${originalIndex}, 'nombre', this.value)">
-            <input type="text" value="${item.desc}" placeholder="Descripción" onchange="editar(${originalIndex}, 'desc', this.value)">
-            <input type="text" value="${item.precio}" placeholder="Precio" onchange="editar(${originalIndex}, 'precio', this.value)">
-            <select onchange="editar(${originalIndex}, 'categoria', this.value)">
-                <option value="Entrada" ${item.categoria === 'Entrada' ? 'selected' : ''}>Entrada</option>
-                <option value="Principal" ${item.categoria === 'Principal' ? 'selected' : ''}>Principal</option>
-                <option value="Postre" ${item.categoria === 'Postre' ? 'selected' : ''}>Postre</option>
-                <option value="Bebida" ${item.categoria === 'Bebida' ? 'selected' : ''}>Bebida</option>
-            </select>
-            <div class="item-buttons">
-                <button class="delete-btn" onclick="eliminar(${originalIndex})">❌ Eliminar</button>
-            </div>
-        </div>
-        `;
-    });
-}
-
-// Edit Item
-function editar(i, campo, valor) {
-    menuData[i][campo] = valor;
-    guardar();
-    filtrarMenu();
-}
-
-// Add Item
-function agregarItem() {
-    menuData.push({nombre:"Nuevo Plato", desc:"Descripción del plato", precio:"$0", categoria:"Principal"});
-    guardar();
-    renderMenu();
-    mostrarNotificacion("✅ Plato agregado");
-}
-
-// Delete Item
-function eliminar(i) {
-    if (menuData.length === 1) {
-        mostrarNotificacion("⚠️ Debe haber al menos un plato");
-        return;
-    }
-    if (confirm("¿Eliminar este plato?")) {
-        menuData.splice(i, 1);
-        guardar();
-        renderMenu();
-        mostrarNotificacion("❌ Plato eliminado");
-    }
-}
-
-// Filter Menu
-function filtrarMenu() {
-    const searchText = document.getElementById("filterInput").value.toLowerCase();
-    const categoryFilter = document.getElementById("categoryFilter").value;
-
-    filteredData = menuData.filter(item => {
-        const matchSearch = item.nombre.toLowerCase().includes(searchText) || 
-                          item.desc.toLowerCase().includes(searchText);
-        const matchCategory = !categoryFilter || item.categoria === categoryFilter;
-        return matchSearch && matchCategory;
-    });
-
-    renderMenu(filteredData);
-}
-
-// Update Item Counter
-function actualizarContador() {
-    document.getElementById("itemCount").textContent = menuData.length;
-}
-
-// QR Functions
-function generarQR() {
-    let text = document.getElementById("qrText").value;
-    if (!text.trim()) {
-        mostrarNotificacion("⚠️ Ingresa un enlace");
-        return;
-    }
-    document.getElementById("qr").innerHTML = "";
-    new QRCode(document.getElementById("qr"), {
-        text: text,
-        width: 200,
-        height: 200
-    });
-    document.getElementById("downloadQrBtn").style.display = "inline-block";
-    mostrarNotificacion("✅ QR generado");
-}
-
-function descargarQR() {
-    const canvas = document.querySelector("#qr canvas");
-    if (canvas) {
-        const link = document.createElement("a");
-        link.href = canvas.toDataURL();
-        link.download = "codigo-qr-el-mango.png";
-        link.click();
-        mostrarNotificacion("⬇️ QR descargado");
-    }
-}
-
-// Export/Import Functions
-function mostrarExportModal() {
-    document.getElementById("exportText").value = JSON.stringify(menuData, null, 2);
-    document.getElementById("exportModal").style.display = "block";
-}
-
-function cerrarExportModal() {
-    document.getElementById("exportModal").style.display = "none";
-}
-
-function copiarExport() {
-    const textarea = document.getElementById("exportText");
-    textarea.select();
-    document.execCommand("copy");
-    mostrarNotificacion("📋 Copiado al portapapeles");
-}
-
-function descargarJSON() {
-    const jsonString = JSON.stringify(menuData, null, 2);
-    const link = document.createElement("a");
-    link.href = "data:application/json;charset=utf-8," + encodeURIComponent(jsonString);
-    link.download = "menu-el-mango.json";
-    link.click();
-    mostrarNotificacion("⬇️ Menú descargado");
-}
-
-function mostrarImportModal() {
-    document.getElementById("importText").value = "";
-    document.getElementById("importModal").style.display = "block";
-}
-
-function cerrarImportModal() {
-    document.getElementById("importModal").style.display = "none";
-}
-
-function importarMenu() {
-    try {
-        const json = document.getElementById("importText").value;
-        const newMenu = JSON.parse(json);
-        
-        if (!Array.isArray(newMenu)) {
-            throw new Error("El formato debe ser un array");
+// Datos del menú
+let menuData = JSON.parse(localStorage.getItem('menuData')) || {
+    categories: {
+        'Entradas': {
+            icon: '🥒',
+            items: [
+                {
+                    id: 1,
+                    name: 'Tostones Crujientes',
+                    price: 5.50,
+                    description: 'Plátanos verdes fritos dos veces hasta obtener una textura crujiente por fuera y suave por dentro.',
+                    image: 'https://images.unsplash.com/photo-1599599810694-a5f9a1b2e0b5?w=400&h=300&fit=crop',
+                    allergens: 'Aceite vegetal',
+                    available: true
+                },
+                {
+                    id: 2,
+                    name: 'Croquetas de Pollo',
+                    price: 6.00,
+                    description: 'Croquetas caseras rellenas de pollo desmenuzado y salsa blanca cremosa.',
+                    image: 'https://images.unsplash.com/photo-1578740754270-17c0e790bcc6?w=400&h=300&fit=crop',
+                    allergens: 'Gluten, Lácteos',
+                    available: true
+                }
+            ]
+        },
+        'Platos Fuertes': {
+            icon: '🍽️',
+            items: [
+                {
+                    id: 3,
+                    name: 'Pollo al Mango',
+                    price: 12.99,
+                    description: 'Pechuga de pollo tierna marinada con salsa tropical de mango, piña y especias caribeñas.',
+                    image: 'https://images.unsplash.com/photo-1598103442097-8b74394b95c6?w=400&h=300&fit=crop',
+                    allergens: 'Sin alérgenos',
+                    available: true
+                },
+                {
+                    id: 4,
+                    name: 'Pescado a la Sal',
+                    price: 14.99,
+                    description: 'Pescado fresco cocinado en una costra de sal que mantiene toda su humedad y sabor.',
+                    image: 'https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=400&h=300&fit=crop',
+                    allergens: 'Pescado, Mariscos',
+                    available: true
+                },
+                {
+                    id: 5,
+                    name: 'Camarones al Ajillo',
+                    price: 13.50,
+                    description: 'Camarones frescos salteados con ajo, cebolla y un toque de limón.',
+                    image: 'https://images.unsplash.com/photo-1599599810694-a5f9a1b2e0b5?w=400&h=300&fit=crop',
+                    allergens: 'Mariscos, Ajo',
+                    available: false
+                }
+            ]
+        },
+        'Bebidas': {
+            icon: '🥤',
+            items: [
+                {
+                    id: 6,
+                    name: 'Jugo Natural de Mango',
+                    price: 4.00,
+                    description: 'Jugo fresco de mango 100% natural sin azúcares añadidos.',
+                    image: 'https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=400&h=300&fit=crop',
+                    allergens: 'Sin alérgenos',
+                    available: true
+                },
+                {
+                    id: 7,
+                    name: 'Piña Colada',
+                    price: 7.00,
+                    description: 'Bebida tropical clásica hecha con ron, leche de coco y piña fresca.',
+                    image: 'https://images.unsplash.com/photo-1590080876-4f8b3f6b7d4b?w=400&h=300&fit=crop',
+                    allergens: 'Lácteos, Alcohol',
+                    available: true
+                },
+                {
+                    id: 8,
+                    name: 'Horchata',
+                    price: 3.50,
+                    description: 'Bebida tradicional fría hecha con arroz, azúcar y especias.',
+                    image: 'https://images.unsplash.com/photo-1553861551-3c4e14ce86b7?w=400&h=300&fit=crop',
+                    allergens: 'Sin alérgenos',
+                    available: true
+                }
+            ]
         }
-        
-        menuData = newMenu;
-        guardar();
-        renderMenu();
-        cerrarImportModal();
-        mostrarNotificacion("✅ Menú importado correctamente");
-    } catch (error) {
-        mostrarNotificacion("❌ Error al importar: " + error.message);
+    },
+    versions: []
+};
+
+// Carrito
+let cart = JSON.parse(localStorage.getItem('cart')) || [];
+let selectedQuantity = 1;
+let selectedItem = null;
+
+// Inicialización
+function init() {
+    renderMenu();
+    updateCartUI();
+    generateCategoryFilters();
+}
+
+// Renderizar menú
+function renderMenu(searchTerm = '', categoryFilter = 'all') {
+    const container = document.getElementById('menuContainer');
+    container.innerHTML = '';
+
+    for (let categoryName in menuData.categories) {
+        const category = menuData.categories[categoryName];
+        const filteredItems = category.items.filter(item => {
+            const matchesSearch = item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                                item.description.toLowerCase().includes(searchTerm.toLowerCase());
+            const matchesCategory = categoryFilter === 'all' || categoryFilter === categoryName;
+            return matchesSearch && matchesCategory;
+        });
+
+        if (filteredItems.length === 0) continue;
+
+        const categoryDiv = document.createElement('div');
+        categoryDiv.className = 'category';
+        categoryDiv.innerHTML = `<h2>${category.icon} ${categoryName}</h2>`;
+
+        const itemsGrid = document.createElement('div');
+        itemsGrid.className = 'items-grid';
+
+        filteredItems.forEach(item => {
+            const itemCard = document.createElement('div');
+            itemCard.className = `item-card ${!item.available ? 'unavailable' : ''}`;
+            itemCard.innerHTML = `
+                <img src="${item.image}" alt="${item.name}" class="item-image" onerror="this.src='https://via.placeholder.com/400x300?text=${item.name}'">
+                <div class="item-info">
+                    <div class="item-name">${item.name}</div>
+                    <div class="item-price">$${item.price.toFixed(2)}</div>
+                    <div class="item-description">${item.description.substring(0, 80)}...</div>
+                    ${item.allergens !== 'Sin alérgenos' ? `<div class="item-allergens">⚠️ ${item.allergens}</div>` : ''}
+                    <div class="item-status ${item.available ? 'status-available' : 'status-unavailable'}">
+                        ${item.available ? '✓ Disponible' : '✗ Agotado'}
+                    </div>
+                </div>
+                <div class="item-buttons">
+                    <button class="btn-details" onclick="openDetails(${item.id})">Ver Detalles</button>
+                    <button class="btn-add ${!item.available ? 'disabled' : ''}" onclick="addToCart(${item.id}, 1)" ${!item.available ? 'disabled' : ''}>Agregar</button>
+                </div>
+            `;
+            itemsGrid.appendChild(itemCard);
+        });
+
+        categoryDiv.appendChild(itemsGrid);
+        container.appendChild(categoryDiv);
     }
 }
 
-// Backup Functions
-function mostrarBackupModal() {
-    document.getElementById("backupModal").style.display = "block";
-    mostrarBackups();
+// Generar filtros de categoría
+function generateCategoryFilters() {
+    const filterContainer = document.getElementById('categoryFilters');
+    filterContainer.innerHTML = '';
+
+    for (let categoryName in menuData.categories) {
+        const btn = document.createElement('button');
+        btn.className = 'filter-btn';
+        btn.textContent = categoryName;
+        btn.onclick = () => {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            filterByCategory(categoryName);
+        };
+        filterContainer.appendChild(btn);
+    }
 }
 
-function cerrarBackupModal() {
-    document.getElementById("backupModal").style.display = "none";
+// Filtrar por categoría
+function filterByCategory(category) {
+    const searchTerm = document.getElementById('searchInput').value;
+    renderMenu(searchTerm, category === 'all' ? 'all' : category);
 }
 
-function crearBackup() {
-    const backup = {
-        id: Date.now(),
-        fecha: new Date().toLocaleString('es-ES'),
-        datos: JSON.parse(JSON.stringify(menuData))
+// Búsqueda
+document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('searchInput')?.addEventListener('input', (e) => {
+        renderMenu(e.target.value, 'all');
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        document.querySelector('.filter-btn')?.classList.add('active');
+    });
+    init();
+});
+
+// Encontrar item
+function findItem(id) {
+    for (let categoryName in menuData.categories) {
+        const item = menuData.categories[categoryName].items.find(i => i.id === id);
+        if (item) return item;
+    }
+    return null;
+}
+
+// Abrir detalles
+function openDetails(itemId) {
+    const item = findItem(itemId);
+    if (!item) return;
+
+    selectedItem = item;
+    selectedQuantity = 1;
+
+    document.getElementById('modalImage').src = item.image;
+    document.getElementById('modalImage').onerror = function() {
+        this.src = `https://via.placeholder.com/400x300?text=${item.name}`;
     };
-    
-    backups.unshift(backup);
-    if (backups.length > 10) backups.pop();
-    localStorage.setItem("backups", JSON.stringify(backups));
-    mostrarBackups();
-    mostrarNotificacion("💾 Backup creado");
+    document.getElementById('modalName').textContent = item.name;
+    document.getElementById('modalDescription').textContent = item.description;
+    document.getElementById('modalPrice').textContent = `$${item.price.toFixed(2)}`;
+    document.getElementById('modalQuantity').value = 1;
+
+    const allergenDiv = document.getElementById('modalAllergens');
+    if (item.allergens && item.allergens !== 'Sin alérgenos') {
+        allergenDiv.innerHTML = `<strong>⚠️ Alérgenos:</strong> ${item.allergens}`;
+        allergenDiv.style.display = 'block';
+    } else {
+        allergenDiv.style.display = 'none';
+    }
+
+    document.getElementById('detailsModal').classList.add('open');
 }
 
-function mostrarBackups() {
-    const list = document.getElementById("backupList");
-    list.innerHTML = "";
-    
-    if (backups.length === 0) {
-        list.innerHTML = '<p style="text-align: center; color: #999;">No hay backups guardados</p>';
+// Cerrar modal
+function closeModal() {
+    document.getElementById('detailsModal').classList.remove('open');
+}
+
+// Aumentar cantidad
+function increaseQuantity() {
+    const input = document.getElementById('modalQuantity');
+    input.value = parseInt(input.value) + 1;
+}
+
+// Disminuir cantidad
+function decreaseQuantity() {
+    const input = document.getElementById('modalQuantity');
+    if (parseInt(input.value) > 1) {
+        input.value = parseInt(input.value) - 1;
+    }
+}
+
+// Agregar al carrito desde modal
+function addToCartFromModal() {
+    if (!selectedItem) return;
+    const quantity = parseInt(document.getElementById('modalQuantity').value);
+    addToCart(selectedItem.id, quantity);
+    closeModal();
+}
+
+// Agregar al carrito
+function addToCart(itemId, quantity = 1) {
+    const item = findItem(itemId);
+    if (!item || !item.available) return;
+
+    const existingItem = cart.find(c => c.id === itemId);
+    if (existingItem) {
+        existingItem.quantity += quantity;
+    } else {
+        cart.push({
+            id: item.id,
+            name: item.name,
+            price: item.price,
+            quantity: quantity,
+            image: item.image
+        });
+    }
+
+    localStorage.setItem('cart', JSON.stringify(cart));
+    updateCartUI();
+    showNotification(`${item.name} agregado al carrito ✓`);
+}
+
+// Actualizar UI del carrito
+function updateCartUI() {
+    const cartCount = document.getElementById('cartCount');
+    const cartItems = document.getElementById('cartItems');
+    const cartTotal = document.getElementById('cartTotal');
+
+    cartCount.textContent = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+    if (cart.length === 0) {
+        cartItems.innerHTML = '<p class="empty-cart">Tu carrito está vacío</p>';
+        cartTotal.textContent = '$0.00';
         return;
     }
-    
-    backups.forEach(backup => {
-        list.innerHTML += `
-        <div class="backup-item">
-            <div>
-                <strong>${backup.fecha}</strong>
-                <br><small style="color: #999;">${backup.datos.length} platos</small>
-            </div>
-            <div>
-                <button class="backup-restore" onclick="restaurarBackup(${backup.id})">↩️ Restaurar</button>
-                <button class="backup-delete" onclick="eliminarBackup(${backup.id})">🗑️</button>
+
+    cartItems.innerHTML = cart.map(item => `
+        <div class="cart-item">
+            <img src="${item.image}" alt="${item.name}" class="cart-item-image" onerror="this.src='https://via.placeholder.com/60'">
+            <div class="cart-item-info">
+                <div class="cart-item-name">${item.name}</div>
+                <div class="cart-item-price">$${(item.price * item.quantity).toFixed(2)}</div>
+                <div class="cart-item-quantity">
+                    <button onclick="updateCartItem(${item.id}, -1)">−</button>
+                    <span>${item.quantity}</span>
+                    <button onclick="updateCartItem(${item.id}, 1)">+</button>
+                    <button class="cart-item-remove" onclick="removeFromCart(${item.id})">✕</button>
+                </div>
             </div>
         </div>
-        `;
-    });
+    `).join('');
+
+    const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    cartTotal.textContent = `$${total.toFixed(2)}`;
 }
 
-function restaurarBackup(id) {
-    const backup = backups.find(b => b.id === id);
-    if (backup && confirm("¿Restaurar este backup? Se reemplazará el menú actual.")) {
-        menuData = JSON.parse(JSON.stringify(backup.datos));
-        guardar();
-        renderMenu();
-        cerrarBackupModal();
-        mostrarNotificacion("✅ Backup restaurado");
+// Actualizar cantidad en carrito
+function updateCartItem(itemId, change) {
+    const item = cart.find(c => c.id === itemId);
+    if (item) {
+        item.quantity += change;
+        if (item.quantity <= 0) {
+            removeFromCart(itemId);
+        } else {
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartUI();
+        }
     }
 }
 
-function eliminarBackup(id) {
-    if (confirm("¿Eliminar este backup?")) {
-        backups = backups.filter(b => b.id !== id);
-        localStorage.setItem("backups", JSON.stringify(backups));
-        mostrarBackups();
-        mostrarNotificacion("🗑️ Backup eliminado");
+// Eliminar del carrito
+function removeFromCart(itemId) {
+    cart = cart.filter(item => item.id !== itemId);
+    localStorage.setItem('cart', JSON.stringify(cart));
+    updateCartUI();
+}
+
+// Limpiar carrito
+function clearCart() {
+    if (confirm('¿Estás seguro de que deseas vaciar el carrito?')) {
+        cart = [];
+        localStorage.setItem('cart', JSON.stringify(cart));
+        updateCartUI();
     }
 }
 
-// Reset Menu
-function resetearMenu() {
-    if (confirm("⚠️ ¿SEGURO? Esto eliminará todos los platos y NO se puede deshacer.")) {
-        menuData = [
-            {nombre: "Pollo Tropical", desc: "Con salsa de mango y verduras frescas", precio: "$12", categoria: "Principal"},
-            {nombre: "Ensalada Tropical", desc: "Mango, piña y aguacate", precio: "$8", categoria: "Entrada"}
-        ];
-        guardar();
-        renderMenu();
-        mostrarNotificacion("🔄 Menú reseteado");
+// Toggle carrito
+function toggleCart() {
+    document.getElementById('cartPanel').classList.toggle('open');
+}
+
+// Realizar pedido
+function placeOrder() {
+    if (cart.length === 0) {
+        alert('Tu carrito está vacío');
+        return;
     }
+
+    const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    const orderDetails = cart.map(item => `${item.quantity}x ${item.name}`).join(', ');
+
+    alert(`Pedido confirmado!\n\nDetalle: ${orderDetails}\nTotal: $${total.toFixed(2)}\n\nNuestro equipo procesará tu pedido pronto.`);
+
+    cart = [];
+    localStorage.setItem('cart', JSON.stringify(cart));
+    updateCartUI();
+    document.getElementById('cartPanel').classList.remove('open');
 }
 
-// Notification
-function mostrarNotificacion(mensaje) {
-    const notif = document.createElement("div");
-    notif.className = "notification";
-    notif.textContent = mensaje;
-    document.body.appendChild(notif);
-    
-    setTimeout(() => {
-        notif.style.animation = "slideInRight 0.3s ease reverse";
-        setTimeout(() => notif.remove(), 300);
-    }, 3000);
+// Notificación
+function showNotification(message) {
+    const notification = document.createElement('div');
+    notification.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: var(--secondary);
+        color: white;
+        padding: 15px 20px;
+        border-radius: 8px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        z-index: 400;
+        animation: slideUp 0.3s ease;
+    `;
+    notification.textContent = message;
+    document.body.appendChild(notification);
+    setTimeout(() => notification.remove(), 3000);
 }
 
-// Modal Close on Outside Click
-window.onclick = function(event) {
-    let importModal = document.getElementById("importModal");
-    let exportModal = document.getElementById("exportModal");
-    let backupModal = document.getElementById("backupModal");
-    
-    if (event.target == importModal) importModal.style.display = "none";
-    if (event.target == exportModal) exportModal.style.display = "none";
-    if (event.target == backupModal) backupModal.style.display = "none";
+// Ir a admin
+function goToAdmin() {
+    window.location.href = 'admin.html';
 }
 
-// Initialize
-renderMenu();
-actualizarContador();
+// Cerrar modal al hacer click afuera
+document.addEventListener('click', (e) => {
+    const modal = document.getElementById('detailsModal');
+    if (e.target === modal) {
+        closeModal();
+    }
+});

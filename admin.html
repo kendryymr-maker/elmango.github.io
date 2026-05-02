@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Mango - Panel Administrativo</title>
+    <link rel="stylesheet" href="admin-styles.css">
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h1>🥭 Admin</h1>
+        </div>
+        <nav class="sidebar-nav">
+            <button class="nav-item active" onclick="switchTab('dashboard')">📊 Dashboard</button>
+            <button class="nav-item" onclick="switchTab('categories')">📁 Categorías</button>
+            <button class="nav-item" onclick="switchTab('products')">🍽️ Productos</button>
+            <button class="nav-item" onclick="switchTab('history')">📜 Historial</button>
+            <button class="nav-item" onclick="switchTab('settings')">⚙️ Configuración</button>
+        </nav>
+        <button class="logout-btn" onclick="logout()">🚪 Cerrar Sesión</button>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="admin-header">
+            <h1>Panel Administrativo - El Mango</h1>
+            <button class="btn-menu" onclick="toggleSidebar()">☰ Menú</button>
+        </header>
+
+        <!-- Dashboard -->
+        <section id="dashboard" class="tab-content active">
+            <h2>Dashboard</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalProducts">0</div>
+                    <div class="stat-label">Productos</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalCategories">0</div>
+                    <div class="stat-label">Categorías</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="availableProducts">0</div>
+                    <div class="stat-label">Disponibles</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="unavailableProducts">0</div>
+                    <div class="stat-label">Agotados</div>
+                </div>
+            </div>
+
+            <div class="dashboard-section">
+                <h3>Productos por Categoría</h3>
+                <div id="categoryChart" class="category-chart"></div>
+            </div>
+        </section>
+
+        <!-- Categorías -->
+        <section id="categories" class="tab-content">
+            <h2>Gestión de Categorías</h2>
+            <button class="btn-primary" onclick="openCategoryForm()">+ Nueva Categoría</button>
+
+            <div class="categories-list" id="categoriesList"></div>
+
+            <!-- Modal Categoría -->
+            <div class="modal" id="categoryModal">
+                <div class="modal-content">
+                    <button class="modal-close" onclick="closeCategoryForm()">✕</button>
+                    <h2 id="categoryModalTitle">Nueva Categoría</h2>
+                    <form onsubmit="saveCategory(event)">
+                        <input type="text" id="categoryName" placeholder="Nombre de la categoría" required>
+                        <input type="text" id="categoryIcon" placeholder="Emoji (ej: 🍜)" maxlength="2">
+                        <button type="submit" class="btn-primary">Guardar Categoría</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Productos -->
+        <section id="products" class="tab-content">
+            <h2>Gestión de Productos</h2>
+            <button class="btn-primary" onclick="openProductForm()">+ Nuevo Producto</button>
+
+            <div class="products-list" id="productsList"></div>
+
+            <!-- Modal Producto -->
+            <div class="modal" id="productModal">
+                <div class="modal-content modal-large">
+                    <button class="modal-close" onclick="closeProductForm()">✕</button>
+                    <h2 id="productModalTitle">Nuevo Producto</h2>
+                    <form onsubmit="saveProduct(event)">
+                        <input type="hidden" id="productId">
+                        <div class="form-group">
+                            <label>Nombre</label>
+                            <input type="text" id="productName" placeholder="Nombre del producto" required>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Categoría</label>
+                                <select id="productCategory" required>
+                                    <option value="">Selecciona una categoría</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Precio ($)</label>
+                                <input type="number" id="productPrice" placeholder="0.00" step="0.01" min="0" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Descripción</label>
+                            <textarea id="productDescription" placeholder="Descripción del producto" rows="3" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>URL de Imagen</label>
+                            <input type="url" id="productImage" placeholder="https://ejemplo.com/imagen.jpg" required>
+                            <small>Usa URLs de Unsplash, Pexels, etc.</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Alérgenos</label>
+                            <input type="text" id="productAllergens" placeholder="Ej: Gluten, Lácteos">
+                        </div>
+                        <div class="form-group">
+                            <label class="checkbox">
+                                <input type="checkbox" id="productAvailable" checked>
+                                Disponible
+                            </label>
+                        </div>
+                        <button type="submit" class="btn-primary">Guardar Producto</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Historial -->
+        <section id="history" class="tab-content">
+            <h2>Historial de Cambios</h2>
+            <div class="history-list" id="historyList"></div>
+        </section>
+
+        <!-- Configuración -->
+        <section id="settings" class="tab-content">
+            <h2>Configuración</h2>
+            <div class="settings-section">
+                <h3>Seguridad</h3>
+                <div class="setting-item">
+                    <label>Cambiar Contraseña</label>
+                    <input type="password" id="currentPassword" placeholder="Contraseña actual" class="input-field">
+                    <input type="password" id="newPassword" placeholder="Nueva contraseña" class="input-field">
+                    <input type="password" id="confirmPassword" placeholder="Confirmar contraseña" class="input-field">
+                    <button class="btn-primary" onclick="changePassword()">Cambiar Contraseña</button>
+                </div>
+            </div>
+
+            <div class="settings-section">
+                <h3>Datos</h3>
+                <div class="setting-item">
+                    <p>Exporta o restaura tu menú</p>
+                    <button class="btn-secondary" onclick="exportMenu()">📥 Descargar Menú</button>
+                    <button class="btn-secondary" onclick="importMenu()">📤 Cargar Menú</button>
+                    <input type="file" id="importFile" accept=".json" style="display:none" onchange="loadMenuFile(event)">
+                </div>
+            </div>
+
+            <div class="settings-section danger">
+                <h3>Zona de Peligro</h3>
+                <div class="setting-item">
+                    <p>⚠️ Esto no se puede deshacer</p>
+                    <button class="btn-danger" onclick="resetMenu()">🔄 Resetear Menú</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="admin.js"></script>
+</body>
+</html>

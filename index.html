@@ -1,89 +1,77 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>El Mango - Menú</title>
-
-<link rel="stylesheet" href="styles.css">
-
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Mango - Menú Digital</title>
+    <link rel="stylesheet" href="styles.css">
 </head>
-
 <body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <h1>🥭 El Mango</h1>
+            <p>Sabor Tropical Auténtico</p>
+        </div>
+        <button class="admin-btn" onclick="goToAdmin()">⚙️ Admin</button>
+    </header>
 
-<header>🍍 El Mango 🌴</header>
+    <!-- Search y Filtros -->
+    <section class="search-section">
+        <input type="text" id="searchInput" placeholder="🔍 Busca un plato..." class="search-input">
+        <div class="filters">
+            <button class="filter-btn active" onclick="filterByCategory('all')">Todos</button>
+            <div id="categoryFilters"></div>
+        </div>
+    </section>
 
-<div class="container">
+    <!-- Menu Container -->
+    <div class="container" id="menuContainer"></div>
 
-<div class="toolbar">
-    <button class="btn btn-primary" onclick="agregarItem()">➕ Agregar Plato</button>
-    <button class="btn btn-secondary" onclick="mostrarExportModal()">📥 Exportar JSON</button>
-    <button class="btn btn-secondary" onclick="mostrarImportModal()">📤 Importar JSON</button>
-    <button class="btn btn-secondary" onclick="mostrarBackupModal()">💾 Backup</button>
-    <button class="btn btn-danger" onclick="resetearMenu()">🔄 Resetear</button>
-</div>
-
-<h2>🍽️ Menú Editable (<span id="itemCount">0</span> platos)</h2>
-
-<div class="filter-section">
-    <input type="text" id="filterInput" placeholder="🔍 Buscar plato..." onkeyup="filtrarMenu()">
-    <select id="categoryFilter" onchange="filtrarMenu()">
-        <option value="">Todas las categorías</option>
-        <option value="Entrada">Entrada</option>
-        <option value="Principal">Principal</option>
-        <option value="Postre">Postre</option>
-        <option value="Bebida">Bebida</option>
-    </select>
-</div>
-
-<div id="menu" class="menu"></div>
-
-<!-- QR SECTION -->
-<div class="qr-box">
-    <h2>📱 Código QR</h2>
-    <input type="text" id="qrText" placeholder="Pon aquí tu link">
-    <br>
-    <button class="btn btn-primary" onclick="generarQR()">Generar QR</button>
-    <button class="btn btn-secondary" id="downloadQrBtn" onclick="descargarQR()" style="display:none;">⬇️ Descargar QR</button>
-    <div id="qr"></div>
-</div>
-
-<!-- Import Modal -->
-<div id="importModal" class="modal">
-    <div class="modal-content">
-        <span class="close" onclick="cerrarImportModal()">&times;</span>
-        <h2>📤 Importar Menú</h2>
-        <textarea id="importText" placeholder="Pega aquí tu JSON..."></textarea>
-        <button class="btn btn-primary" onclick="importarMenu()">Importar</button>
+    <!-- Carrito Flotante -->
+    <div class="cart-button" onclick="toggleCart()">
+        🛒 <span id="cartCount" class="cart-count">0</span>
     </div>
-</div>
 
-<!-- Export Modal -->
-<div id="exportModal" class="modal">
-    <div class="modal-content">
-        <span class="close" onclick="cerrarExportModal()">&times;</span>
-        <h2>📥 Exportar Menú</h2>
-        <textarea id="exportText" readonly></textarea>
-        <button class="btn btn-primary" onclick="copiarExport()">📋 Copiar</button>
-        <button class="btn btn-secondary" onclick="descargarJSON()">⬇️ Descargar</button>
+    <!-- Panel Carrito -->
+    <div class="cart-panel" id="cartPanel">
+        <div class="cart-header">
+            <h2>Tu Carrito</h2>
+            <button onclick="toggleCart()">✕</button>
+        </div>
+        <div class="cart-items" id="cartItems">
+            <p class="empty-cart">Tu carrito está vacío</p>
+        </div>
+        <div class="cart-footer">
+            <div class="cart-total">
+                <strong>Total:</strong>
+                <span id="cartTotal">$0.00</span>
+            </div>
+            <button class="btn-order" onclick="placeOrder()">Realizar Pedido</button>
+            <button class="btn-clear" onclick="clearCart()">Limpiar Carrito</button>
+        </div>
     </div>
-</div>
 
-<!-- Backup Modal -->
-<div id="backupModal" class="modal">
-    <div class="modal-content">
-        <span class="close" onclick="cerrarBackupModal()">&times;</span>
-        <h2>💾 Gestión de Backups</h2>
-        <button class="btn btn-primary" onclick="crearBackup()">🆕 Crear Backup</button>
-        <div id="backupList"></div>
+    <!-- Modal Detalles -->
+    <div class="modal" id="detailsModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">✕</button>
+            <img id="modalImage" src="" alt="">
+            <h2 id="modalName"></h2>
+            <p id="modalDescription"></p>
+            <div class="allergens" id="modalAllergens"></div>
+            <div class="price-quantity">
+                <span id="modalPrice" class="price"></span>
+                <div class="quantity-control">
+                    <button onclick="decreaseQuantity()">−</button>
+                    <input type="number" id="modalQuantity" value="1" min="1">
+                    <button onclick="increaseQuantity()">+</button>
+                </div>
+            </div>
+            <button class="btn-add" onclick="addToCartFromModal()">Agregar al Carrito</button>
+        </div>
     </div>
-</div>
 
-</div>
-
-<!-- Librerías -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="app.js"></script>
-
+    <script src="app.js"></script>
 </body>
 </html>
