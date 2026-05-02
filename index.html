@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El Mango - Menú</title>
+
+<link rel="stylesheet" href="styles.css">
+
+</head>
+
+<body>
+
+<header>🍍 El Mango 🌴</header>
+
+<div class="container">
+
+<div class="toolbar">
+    <button class="btn btn-primary" onclick="agregarItem()">➕ Agregar Plato</button>
+    <button class="btn btn-secondary" onclick="mostrarExportModal()">📥 Exportar JSON</button>
+    <button class="btn btn-secondary" onclick="mostrarImportModal()">📤 Importar JSON</button>
+    <button class="btn btn-secondary" onclick="mostrarBackupModal()">💾 Backup</button>
+    <button class="btn btn-danger" onclick="resetearMenu()">🔄 Resetear</button>
+</div>
+
+<h2>🍽️ Menú Editable (<span id="itemCount">0</span> platos)</h2>
+
+<div class="filter-section">
+    <input type="text" id="filterInput" placeholder="🔍 Buscar plato..." onkeyup="filtrarMenu()">
+    <select id="categoryFilter" onchange="filtrarMenu()">
+        <option value="">Todas las categorías</option>
+        <option value="Entrada">Entrada</option>
+        <option value="Principal">Principal</option>
+        <option value="Postre">Postre</option>
+        <option value="Bebida">Bebida</option>
+    </select>
+</div>
+
+<div id="menu" class="menu"></div>
+
+<!-- QR SECTION -->
+<div class="qr-box">
+    <h2>📱 Código QR</h2>
+    <input type="text" id="qrText" placeholder="Pon aquí tu link">
+    <br>
+    <button class="btn btn-primary" onclick="generarQR()">Generar QR</button>
+    <button class="btn btn-secondary" id="downloadQrBtn" onclick="descargarQR()" style="display:none;">⬇️ Descargar QR</button>
+    <div id="qr"></div>
+</div>
+
+<!-- Import Modal -->
+<div id="importModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="cerrarImportModal()">&times;</span>
+        <h2>📤 Importar Menú</h2>
+        <textarea id="importText" placeholder="Pega aquí tu JSON..."></textarea>
+        <button class="btn btn-primary" onclick="importarMenu()">Importar</button>
+    </div>
+</div>
+
+<!-- Export Modal -->
+<div id="exportModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="cerrarExportModal()">&times;</span>
+        <h2>📥 Exportar Menú</h2>
+        <textarea id="exportText" readonly></textarea>
+        <button class="btn btn-primary" onclick="copiarExport()">📋 Copiar</button>
+        <button class="btn btn-secondary" onclick="descargarJSON()">⬇️ Descargar</button>
+    </div>
+</div>
+
+<!-- Backup Modal -->
+<div id="backupModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="cerrarBackupModal()">&times;</span>
+        <h2>💾 Gestión de Backups</h2>
+        <button class="btn btn-primary" onclick="crearBackup()">🆕 Crear Backup</button>
+        <div id="backupList"></div>
+    </div>
+</div>
+
+</div>
+
+<!-- Librerías -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>
